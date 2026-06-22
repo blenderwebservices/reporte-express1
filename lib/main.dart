@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'services/storage_service.dart';
 import 'screens/home_screen.dart';
+import 'screens/splash_screen.dart';
 
 void main() async {
   // Ensure Flutter engine is initialized
@@ -68,7 +69,7 @@ class ReporteExpressApp extends StatelessWidget {
         
         useMaterial3: true,
       ),
-      home: const HomeScreen(),
+      home: const SplashScreen(),
     );
   }
 }
