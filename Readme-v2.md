@@ -1,0 +1,14 @@
+La siguiente etapa de esta app incluye los siguientes objetivos:
+a). 30 dias de prueba gratuitos con todas las funcionalidades. b). Al instalarse la app tendra un registro, si es role de supervisor, requiere una licencia que se validara con el servidor de la app, tiene un costo que se pagara bajo las politicas de pago de apple y google y se renovara de igual manera cada mes, cada año o de forma permanente. Las cuotas se estableceran en 120, 1200 y 6000 pesos mexicanos por licencia por mes, año en modo recurrente y finalmente en modo vitalicio.
+
+Mostraremos un landing al arranque para mostrar estos planes y precios con sus beneficios. Si el landing se cierra la app puede seguir siendo usada sin problemas y el landing aparecerá nuevamente al volver a abrir la app. Por lo que la unica manera de saltarse el landing es teniendo una licencia valida o  se debera enlazar via un codigo qr que el usuario debera obtener de su supervisor convirtiendose en un usuario "basico" que reportara al supervisor en cuestion. El usuario "basico" no podrá gestionar licencias ni ver la ubicacion del resto de usuarios. Por otra parte, el supervisor podra gestionar sus usuarios y licencias mediante un panel web accesible en la misma ruta que se utiliza para desplegar la app.
+
+Si un usuario instala la app como supervisor, lo podra hacer de forma gratuita durante los 30 dias de prueba.
+En los cuales puede enlazar todas las licencias basicas pueda registrar, sin limite, las licencias basicas no tienen costo ni vigencia son ilimitadas solo que su funcionamiento de enviar solicitudes de atencion a sus incidencias dependeran de con que supervisor (el cual debe tener licencia) estan enlazados y al cual le enviaran los sms a su celular.
+
+Para acabar, un supervisor puede enlazar a tantos usuarios como el quiera sin costo alguno sin embargo la funcionalidad de "supervisar" como ya se dijo depende de que el supervisor tenga una licencia valida o se encuentre en periodo de prueba. Si el supervisor no tiene licencia valida, no se enviaran los sms de atencion de los usuarios basicos enlazados a el. 
+
+Un usuario basico, puede usar la app para reportar incidencias en base a sus capacidades de hardware, es decir puede tomar fotos, grabar audios y usar el gps en base a las capacidades de su dispositivo. Si el usuario no esta enlazado a un supervisor, no podra enviar solicitudes de atencion, es decir, no podra solicitar que se envien sms al supervisor correspondiente para solicitar atencion a su incidencia. Si no tiene supervisor enlazado, no podra enviar solicitudes de atencion, es decir, no podra solicitar que se envien sms al supervisor correspondiente para solicitar atencion a su incidencia.
+
+Sugiere un schema de base de datos para soportar esta logica, ademas de un esquema de base de datos para un panel administrativo web para gestionar las licencias, los usuarios y los roles. y expresalo en otro documento llamado propuesta-para-la-app-de-paga.md.
+
