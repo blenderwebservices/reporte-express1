@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../services/storage_service.dart';
 import '../services/sms_service.dart';
 import '../services/location_service.dart';
+import '../main.dart';
 import 'package:geolocator/geolocator.dart';
 
 class SettingsDialog extends StatefulWidget {
@@ -26,11 +27,13 @@ class _SettingsDialogState extends State<SettingsDialog> {
   String? _pinError;
   bool _smsPermissionGranted = false;
   bool _locationPermissionGranted = false;
+  int _themeMode = 1;
 
   @override
   void initState() {
     super.initState();
     _phoneController.text = _storage.getDestinationNumber();
+    _themeMode = _storage.getThemeMode();
     _checkPermissions();
   }
 
@@ -103,24 +106,28 @@ class _SettingsDialogState extends State<SettingsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    // Premium dark design elements
-    const darkBackgroundColor = Color(0xFF16171E);
-    const surfaceColor = Color(0xFF21232D);
-    const accentColor = Color(0xFFFF7043); // Neon Orange
-    const textSecondaryColor = Color(0xFF8E909B);
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final backgroundColor = isDark ? const Color(0xFF16171E) : Colors.white;
+    final surfaceColor = isDark ? const Color(0xFF21232D) : const Color(0xFFF5F5F5);
+    final accentColor = Theme.of(context).primaryColor;
+    final textSecondaryColor = isDark ? const Color(0xFF8E909B) : Colors.black54;
 
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 300),
-        child: !_isUnlocked ? _buildPinScreen(darkBackgroundColor, accentColor, textSecondaryColor) : _buildSettingsForm(darkBackgroundColor, surfaceColor, accentColor, textSecondaryColor),
+        child: !_isUnlocked ? _buildPinScreen(backgroundColor, accentColor, textSecondaryColor, isDark) : _buildSettingsForm(backgroundColor, surfaceColor, accentColor, textSecondaryColor, isDark),
       ),
     );
   }
 
   // Widget for PIN entry screen
-  Widget _buildPinScreen(Color bgColor, Color accentColor, Color textSecondary) {
+  Widget _buildPinScreen(Color bgColor, Color accentColor, Color textSecondary, bool isDark) {
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final borderColor = isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.08);
+    final inputFill = isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.04);
+    final borderLight = isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.05);
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(maxWidth: 400),
@@ -128,10 +135,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(0.08)),
+        border: Border.all(color: borderColor),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.5),
+            color: isDark ? Colors.black.withOpacity(0.5) : Colors.black.withOpacity(0.05),
             blurRadius: 20,
             offset: const Offset(0, 10),
           )
@@ -149,10 +156,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
             child: Icon(Icons.lock_outline, color: accentColor, size: 32),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Configuración Protegida',
             style: TextStyle(
-              color: Colors.white,
+              color: textColor,
               fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
@@ -170,8 +177,8 @@ class _SettingsDialogState extends State<SettingsDialog> {
             keyboardType: TextInputType.number,
             maxLength: 6,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: textColor,
               fontSize: 24,
               letterSpacing: 8,
               fontWeight: FontWeight.bold,
@@ -181,7 +188,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
               errorText: _pinError,
               errorStyle: const TextStyle(color: Colors.redAccent),
               filled: true,
-              fillColor: Colors.white.withOpacity(0.04),
+              fillColor: inputFill,
               contentPadding: const EdgeInsets.symmetric(vertical: 16),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -189,7 +196,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: Colors.white.withOpacity(0.05)),
+                borderSide: BorderSide(color: borderLight),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -207,7 +214,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
                   onPressed: () => Navigator.of(context).pop(),
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    foregroundColor: Colors.white70,
+                    foregroundColor: isDark ? Colors.white70 : Colors.black54,
                   ),
                   child: const Text('Cancelar'),
                 ),
@@ -236,7 +243,11 @@ class _SettingsDialogState extends State<SettingsDialog> {
   }
 
   // Widget for settings configurations form
-  Widget _buildSettingsForm(Color bgColor, Color surfaceColor, Color accentColor, Color textSecondary) {
+  Widget _buildSettingsForm(Color bgColor, Color surfaceColor, Color accentColor, Color textSecondary, bool isDark) {
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final borderColor = isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.08);
+    final inputFill = isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.04);
+    final borderLight = isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.05);
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(maxWidth: 450),
@@ -244,10 +255,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Colors.white.withOpacity(0.08)),
+        border: Border.all(color: borderColor),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.6),
+            color: isDark ? Colors.black.withOpacity(0.6) : Colors.black.withOpacity(0.05),
             blurRadius: 30,
             offset: const Offset(0, 15),
           )
@@ -271,10 +282,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
                     child: Icon(Icons.settings, color: accentColor, size: 24),
                   ),
                   const SizedBox(width: 12),
-                  const Text(
+                  Text(
                     'Configuración',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: textColor,
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
                     ),
@@ -282,10 +293,10 @@ class _SettingsDialogState extends State<SettingsDialog> {
                 ],
               ),
               const SizedBox(height: 24),
-              const Text(
+              Text(
                 'Número Celular de Destino',
                 style: TextStyle(
-                  color: Colors.white70,
+                  color: textSecondary,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
@@ -294,20 +305,20 @@ class _SettingsDialogState extends State<SettingsDialog> {
               TextFormField(
                 controller: _phoneController,
                 keyboardType: TextInputType.phone,
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: textColor),
                 decoration: InputDecoration(
                   hintText: 'ej. +521234567890',
-                  hintStyle: TextStyle(color: Colors.white.withOpacity(0.2)),
+                  hintStyle: TextStyle(color: isDark ? Colors.white.withOpacity(0.2) : Colors.black26),
                   prefixIcon: Icon(Icons.phone, color: accentColor.withOpacity(0.7), size: 20),
                   filled: true,
-                  fillColor: Colors.white.withOpacity(0.04),
+                  fillColor: inputFill,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: Colors.white.withOpacity(0.05)),
+                    borderSide: BorderSide(color: borderLight),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -328,10 +339,52 @@ class _SettingsDialogState extends State<SettingsDialog> {
                 },
               ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
+                'Tema de la Aplicación',
+                style: TextStyle(
+                  color: textSecondary,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                decoration: BoxDecoration(
+                  color: inputFill,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<int>(
+                    value: _themeMode,
+                    isExpanded: true,
+                    dropdownColor: surfaceColor,
+                    icon: Icon(Icons.arrow_drop_down, color: isDark ? Colors.white54 : Colors.black54),
+                    style: TextStyle(color: textColor, fontSize: 16),
+                    items: const [
+                      DropdownMenuItem(value: 1, child: Text('Claro (Predeterminado)')),
+                      DropdownMenuItem(value: 2, child: Text('Oscuro')),
+                      DropdownMenuItem(value: 0, child: Text('Sistema')),
+                    ],
+                    onChanged: (int? newValue) {
+                      if (newValue != null) {
+                        setState(() {
+                          _themeMode = newValue;
+                        });
+                        ThemeMode mode = ThemeMode.light;
+                        if (newValue == 0) mode = ThemeMode.system;
+                        if (newValue == 2) mode = ThemeMode.dark;
+                        ReporteExpressApp.setThemeMode(context, mode);
+                      }
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
                 'Estado de Permisos de Hardware',
                 style: TextStyle(
-                  color: Colors.white70,
+                  color: textSecondary,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
@@ -342,6 +395,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
                 isGranted: _smsPermissionGranted,
                 onRequest: _requestSmsPermission,
                 accentColor: accentColor,
+                isDark: isDark,
               ),
               const SizedBox(height: 8),
               _buildPermissionTile(
@@ -349,14 +403,15 @@ class _SettingsDialogState extends State<SettingsDialog> {
                 isGranted: _locationPermissionGranted,
                 onRequest: _requestLocationPermission,
                 accentColor: accentColor,
+                isDark: isDark,
               ),
               const SizedBox(height: 20),
-              const Divider(color: Colors.white10),
+              Divider(color: isDark ? Colors.white10 : Colors.black12),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Cambiar PIN de Acceso',
                 style: TextStyle(
-                  color: Colors.white70,
+                  color: textSecondary,
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
                 ),
@@ -367,20 +422,20 @@ class _SettingsDialogState extends State<SettingsDialog> {
                 obscureText: true,
                 keyboardType: TextInputType.number,
                 maxLength: 6,
-                style: const TextStyle(color: Colors.white, letterSpacing: 2),
+                style: TextStyle(color: textColor, letterSpacing: 2),
                 decoration: InputDecoration(
                   hintText: 'Nuevo PIN (deja vacío para no cambiar)',
-                  hintStyle: TextStyle(color: Colors.white.withOpacity(0.2), letterSpacing: 0),
-                  prefixIcon: Icon(Icons.pin, color: Colors.white24, size: 20),
+                  hintStyle: TextStyle(color: isDark ? Colors.white.withOpacity(0.2) : Colors.black26, letterSpacing: 0),
+                  prefixIcon: Icon(Icons.pin, color: isDark ? Colors.white24 : Colors.black26, size: 20),
                   filled: true,
-                  fillColor: Colors.white.withOpacity(0.04),
+                  fillColor: inputFill,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide.none,
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: Colors.white.withOpacity(0.05)),
+                    borderSide: BorderSide(color: borderLight),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -398,7 +453,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
                       onPressed: () => Navigator.of(context).pop(),
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        foregroundColor: Colors.white60,
+                        foregroundColor: isDark ? Colors.white60 : Colors.black54,
                       ),
                       child: const Text('Cancelar'),
                     ),
@@ -433,16 +488,20 @@ class _SettingsDialogState extends State<SettingsDialog> {
     required bool isGranted,
     required VoidCallback onRequest,
     required Color accentColor,
+    required bool isDark,
   }) {
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final borderColor = isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.04);
+    final inputFill = isDark ? Colors.white.withOpacity(0.02) : Colors.black.withOpacity(0.02);
     final statusColor = isGranted ? const Color(0xFF00E676) : const Color(0xFFFF5252);
     final statusText = isGranted ? 'Otorgado' : 'Requerido';
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.02),
+        color: inputFill,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(0.04)),
+        border: Border.all(color: borderColor),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -453,7 +512,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w500),
+                  style: TextStyle(color: textColor, fontSize: 13, fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 4),
                 Row(

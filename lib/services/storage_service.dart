@@ -46,4 +46,16 @@ class StorageService {
     if (newPassword.isEmpty) return false;
     return await _prefs.setString(_keyAdminPassword, newPassword);
   }
+  
+  static const String _keyThemeMode = 'theme_mode';
+
+  // Get theme mode (0: system, 1: light, 2: dark)
+  int getThemeMode() {
+    return _prefs.getInt(_keyThemeMode) ?? 1; // Default to Light
+  }
+
+  // Set theme mode
+  Future<bool> setThemeMode(int mode) async {
+    return await _prefs.setInt(_keyThemeMode, mode);
+  }
 }

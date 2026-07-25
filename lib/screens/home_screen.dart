@@ -121,19 +121,20 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   void _showErrorDialog(String title, String message) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1F29),
+        backgroundColor: isDark ? const Color(0xFF1E1F29) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
             const Icon(Icons.error_outline, color: Colors.redAccent, size: 28),
             const SizedBox(width: 12),
-            Text(title, style: const TextStyle(color: Colors.white)),
+            Text(title, style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
           ],
         ),
-        content: Text(message, style: const TextStyle(color: Colors.white70)),
+        content: Text(message, style: TextStyle(color: isDark ? Colors.white70 : Colors.black54)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
@@ -145,23 +146,24 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   void _showSuccessDialog(bool isFallback) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1F29),
+        backgroundColor: isDark ? const Color(0xFF1E1F29) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.check_circle_outline, color: Color(0xFF00E676), size: 28),
+            const Icon(Icons.check_circle_outline, color: Color(0xFF00E676), size: 28),
             const SizedBox(width: 12),
-            Text('Reporte Enviado', style: TextStyle(color: Colors.white)),
+            Text('Reporte Enviado', style: TextStyle(color: isDark ? Colors.white : Colors.black87)),
           ],
         ),
         content: Text(
           isFallback
               ? 'Se abrió el compositor de SMS nativo con el reporte redactado. Presiona enviar en la app de mensajes para completarlo.'
               : 'El reporte de incidencia se envió correctamente a la central por hardware SMS directo.',
-          style: const TextStyle(color: Colors.white70),
+          style: TextStyle(color: isDark ? Colors.white70 : Colors.black54),
         ),
         actions: [
           TextButton(
@@ -185,31 +187,32 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    const primaryBgColor = Color(0xFF0F1015);
-    const cardBgColor = Color(0xFF181922);
-    const accentColor = Color(0xFFFF7043); // Premium Neon Orange
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryBgColor = Theme.of(context).scaffoldBackgroundColor;
+    final cardBgColor = isDark ? const Color(0xFF181922) : Colors.white;
+    final accentColor = Theme.of(context).primaryColor;
 
     return Scaffold(
       backgroundColor: primaryBgColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               'Reporte Express',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 22),
+              style: TextStyle(color: isDark ? Colors.white : Colors.black87, fontWeight: FontWeight.bold, fontSize: 22),
             ),
             Text(
               'Mantenimiento y Soporte Técnico',
-              style: TextStyle(color: Color(0xFF8E909B), fontSize: 12, fontWeight: FontWeight.w400),
+              style: TextStyle(color: isDark ? const Color(0xFF8E909B) : Colors.black54, fontSize: 12, fontWeight: FontWeight.w400),
             )
           ],
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.settings, color: Colors.white70),
+            icon: Icon(Icons.settings, color: isDark ? Colors.white70 : Colors.black87),
             onPressed: _openSettings,
             tooltip: 'Configuración de Destino',
           ),
@@ -225,10 +228,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Ticket Card representing Physical Support Ticket
-                _buildTicketCard(cardBgColor, accentColor),
+                _buildTicketCard(cardBgColor, accentColor, isDark),
                 const SizedBox(height: 24),
                 // Location Details section
-                _buildLocationWidget(cardBgColor, accentColor),
+                _buildLocationWidget(cardBgColor, accentColor, isDark),
                 const SizedBox(height: 32),
                 // Send button
                 SizedBox(
@@ -268,16 +271,23 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   // The Glassmorphic Ticket Widget
-  Widget _buildTicketCard(Color bgColor, Color accentColor) {
+  Widget _buildTicketCard(Color bgColor, Color accentColor, bool isDark) {
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final textSecondary = isDark ? Colors.white70 : Colors.black54;
+    final borderColor = isDark ? Colors.white.withOpacity(0.06) : Colors.black.withOpacity(0.06);
+    final borderLight = isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.04);
+    final inputFill = isDark ? Colors.white.withOpacity(0.02) : Colors.black.withOpacity(0.02);
+    final shadowColor = isDark ? Colors.black.withOpacity(0.4) : Colors.black.withOpacity(0.05);
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(0.06)),
+        border: Border.all(color: borderColor),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.4),
+            color: shadowColor,
             blurRadius: 20,
             offset: const Offset(0, 8),
           )
@@ -289,21 +299,21 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.02),
+              color: inputFill,
               borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-              border: Border(bottom: BorderSide(color: Colors.white.withOpacity(0.04))),
+              border: Border(bottom: BorderSide(color: borderLight)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.confirmation_number_outlined, color: Color(0xFFFF7043), size: 20),
-                    SizedBox(width: 8),
+                    const Icon(Icons.confirmation_number_outlined, color: Color(0xFFFF7043), size: 20),
+                    const SizedBox(width: 8),
                     Text(
                       'TICKET DE INCIDENCIA',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: textColor,
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
                         letterSpacing: 1.2,
@@ -314,7 +324,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.06),
+                    color: borderColor,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Text(
@@ -333,9 +343,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Category Chips Selector
-                const Text(
+                Text(
                   'Categoría del Problema',
-                  style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: textSecondary, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 12),
                 SizedBox(
@@ -359,10 +369,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           margin: const EdgeInsets.only(right: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(
-                            color: isSelected ? catColor.withOpacity(0.15) : Colors.white.withOpacity(0.03),
+                            color: isSelected ? catColor.withOpacity(0.15) : inputFill,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: isSelected ? catColor.withOpacity(0.8) : Colors.white.withOpacity(0.06),
+                              color: isSelected ? catColor.withOpacity(0.8) : borderColor,
                               width: 1.5,
                             ),
                           ),
@@ -371,13 +381,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               Icon(
                                 cat['icon'],
                                 size: 16,
-                                color: isSelected ? catColor : Colors.white60,
+                                color: isSelected ? catColor : textSecondary,
                               ),
                               const SizedBox(width: 8),
                               Text(
                                 cat['name'],
                                 style: TextStyle(
-                                  color: isSelected ? Colors.white : Colors.white70,
+                                  color: isSelected ? textColor : textSecondary,
                                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                                   fontSize: 13,
                                 ),
@@ -392,28 +402,28 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 const SizedBox(height: 24),
 
                 // Description Input
-                const Text(
+                Text(
                   'Descripción de la Falla',
-                  style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: textSecondary, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
                 TextFormField(
                   controller: _descController,
                   maxLines: 4,
                   maxLength: 200,
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                  style: TextStyle(color: textColor, fontSize: 14),
                   decoration: InputDecoration(
                     hintText: 'Describe el problema con claridad (ej: El aire acondicionado del pasillo central gotea agua constantemente y el piso está resbaloso).',
-                    hintStyle: TextStyle(color: Colors.white.withOpacity(0.25), fontSize: 13),
+                    hintStyle: TextStyle(color: isDark ? Colors.white.withOpacity(0.25) : Colors.black38, fontSize: 13),
                     filled: true,
-                    fillColor: Colors.white.withOpacity(0.02),
+                    fillColor: inputFill,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide.none,
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(color: Colors.white.withOpacity(0.04)),
+                      borderSide: BorderSide(color: borderLight),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -445,7 +455,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   margin: const EdgeInsets.symmetric(horizontal: 2),
                   height: 4,
                   decoration: BoxDecoration(
-                    color: index.isEven ? Colors.transparent : const Color(0xFF0F1015),
+                    color: index.isEven ? Colors.transparent : (isDark ? const Color(0xFF0F1015) : const Color(0xFFF5F5F5)),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -459,27 +469,27 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   'Ubicación Específica / Detalles de Acceso',
-                  style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: textSecondary, fontSize: 13, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 10),
                 TextFormField(
                   controller: _detailsController,
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                  style: TextStyle(color: textColor, fontSize: 14),
                   decoration: InputDecoration(
                     hintText: 'ej. Edificio B, Planta Alta, Oficina 302',
-                    hintStyle: TextStyle(color: Colors.white.withOpacity(0.25), fontSize: 13),
-                    prefixIcon: Icon(Icons.location_city, color: Colors.white30, size: 20),
+                    hintStyle: TextStyle(color: isDark ? Colors.white.withOpacity(0.25) : Colors.black38, fontSize: 13),
+                    prefixIcon: Icon(Icons.location_city, color: isDark ? Colors.white30 : Colors.black38, size: 20),
                     filled: true,
-                    fillColor: Colors.white.withOpacity(0.02),
+                    fillColor: inputFill,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
                       borderSide: BorderSide.none,
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide: BorderSide(color: Colors.white.withOpacity(0.04)),
+                      borderSide: BorderSide(color: borderLight),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -503,15 +513,17 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
   }
 
   // Location Monitor Widget
-  Widget _buildLocationWidget(Color bgColor, Color accentColor) {
+  Widget _buildLocationWidget(Color bgColor, Color accentColor, bool isDark) {
     final statusColor = _currentPosition != null ? const Color(0xFF00E676) : Colors.amber;
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final textSecondary = isDark ? Colors.white70 : Colors.black54;
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.04)),
+        border: Border.all(color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.04)),
       ),
       child: Row(
         children: [
@@ -548,7 +560,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   children: [
                     Text(
                       'Ubicación del Dispositivo',
-                      style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+                      style: TextStyle(color: textColor, fontSize: 13, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(width: 6),
                     // Blink animation representation
@@ -570,7 +582,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                           ? 'Lat: ${_currentPosition!.latitude.toStringAsFixed(5)}, Long: ${_currentPosition!.longitude.toStringAsFixed(5)}'
                           : 'Ubicación desactivada o sin señal',
                   style: TextStyle(
-                    color: _currentPosition != null ? Colors.white70 : Colors.white30,
+                    color: _currentPosition != null ? textSecondary : (isDark ? Colors.white30 : Colors.black38),
                     fontSize: 12,
                     fontFamily: _currentPosition != null ? 'monospace' : null,
                   ),
@@ -582,7 +594,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           // Refresh button
           IconButton(
             onPressed: _isLoadingLocation ? null : _fetchLocation,
-            icon: const Icon(Icons.refresh, color: Colors.white60),
+            icon: Icon(Icons.refresh, color: isDark ? Colors.white60 : Colors.black54),
             tooltip: 'Actualizar GPS',
           ),
         ],
@@ -694,9 +706,10 @@ class _SendingOverlayContentState extends State<SendingOverlayContent> {
 
   @override
   Widget build(BuildContext context) {
-    const activeColor = Color(0xFFFF7043);
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final activeColor = Theme.of(context).primaryColor;
     const successColor = Color(0xFF00E676);
-    const inactiveColor = Color(0xFF333547);
+    final inactiveColor = isDark ? const Color(0xFF333547) : Colors.black12;
 
     return WillPopScope(
       onWillPop: () async => false, // Prevent dismissal
@@ -705,15 +718,15 @@ class _SendingOverlayContentState extends State<SendingOverlayContent> {
           margin: const EdgeInsets.all(28),
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: const Color(0xFF16171E),
+            color: isDark ? const Color(0xFF16171E) : Colors.white,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withOpacity(0.08)),
+            border: Border.all(color: isDark ? Colors.white.withOpacity(0.08) : Colors.black.withOpacity(0.08)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
                   SizedBox(
                     width: 20,
@@ -723,11 +736,11 @@ class _SendingOverlayContentState extends State<SendingOverlayContent> {
                       valueColor: AlwaysStoppedAnimation<Color>(activeColor),
                     ),
                   ),
-                  SizedBox(width: 14),
+                  const SizedBox(width: 14),
                   Text(
                     'Enviando Incidencia...',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: isDark ? Colors.white : Colors.black87,
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
                       decoration: TextDecoration.none,

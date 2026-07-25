@@ -59,8 +59,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    const primaryBgColor = Color(0xFF0F1015);
-    const accentColor = Color(0xFFFF7043);
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryBgColor = Theme.of(context).scaffoldBackgroundColor;
+    final accentColor = Theme.of(context).primaryColor;
 
     return Scaffold(
       backgroundColor: primaryBgColor,
@@ -104,20 +105,20 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
             const SizedBox(height: 48),
             
             // App Title and Loading indicator
-            const Text(
+            Text(
               'Reporte Express',
               style: TextStyle(
-                color: Colors.white,
+                color: isDark ? Colors.white : Colors.black87,
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 0.5,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Mantenimiento y Soporte Técnico',
               style: TextStyle(
-                color: Color(0xFF8E909B),
+                color: isDark ? const Color(0xFF8E909B) : Colors.black54,
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
                 letterSpacing: 0.2,
@@ -130,9 +131,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               width: 120,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: const LinearProgressIndicator(
+                child: LinearProgressIndicator(
                   minHeight: 3,
-                  backgroundColor: Colors.white10,
+                  backgroundColor: isDark ? Colors.white10 : Colors.black12,
                   valueColor: AlwaysStoppedAnimation<Color>(accentColor),
                 ),
               ),
